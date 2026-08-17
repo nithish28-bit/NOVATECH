@@ -16,10 +16,9 @@ export default function MobileNav({ isOpen, onClose }: MobileNavProps) {
   const navItems = [
     { name: 'Dashboard', href: '/', icon: 'dashboard' },
     { name: 'Devices', href: '/devices', icon: 'router' },
-    { name: 'Diagnostics', href: '/devices/iphone-13', icon: 'troubleshoot' },
-    { name: 'Network Health', href: '#', icon: 'monitor_heart' },
-    { name: 'RF Analysis', href: '#', icon: 'analytics' },
-    { name: 'Settings', href: '#', icon: 'settings' },
+    { name: 'RF Analysis', href: '/rf-analysis', icon: 'analytics' },
+    { name: 'Network Health', href: '/network-health', icon: 'monitor_heart' },
+    { name: 'Settings', href: '/settings', icon: 'settings' },
   ];
 
   return (

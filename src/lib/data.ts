@@ -1,66 +1,18 @@
-export interface Device {
-  id: string;
-  name: string;
-  mac: string;
-  ip: string;
-  ap: string;
-  type: string;
-  icon: string;
-  wifiStandard: string;
-  supportedBands: string;
-  activeBand: string;
-  rssi: string;
-  rssiValue: number;
-  snr: string;
-  snrValue: number;
-  linkRate: string;
-  linkRateValue: number;
-  maxTheoreticalRate: string;
-  maxTheoreticalRateValue: number;
-  healthScore: number;
-  status: 'Optimal' | 'Band Mismatch' | 'Legacy Client' | 'Weak Signal' | 'Congestion';
-  statusVariant: 'success' | 'warning' | 'info' | 'error' | 'orange';
-  manufacturer?: string;
-  channelWidth?: string;
-  spatialStreams?: string;
-  retryRate?: string;
-  packetLoss?: string;
-  airtimeUtilization?: number;
-  estDistance?: string;
-  barrierImpact?: string;
-}
+// ============================================================
+// Wi-Fi Band Analyzer — Sample Data Store
+// ============================================================
+import type {
+  Device,
+  DiagnosticAlert,
+  NetworkStats,
+  AccessPoint,
+  RoamingEvent,
+} from './types';
 
-export interface DiagnosticAlert {
-  id: string;
-  title: string;
-  timestamp: string;
-  description: string;
-  severity: 'critical' | 'warning' | 'info';
-  icon: string;
-  actionText?: string;
-  impactedDevices?: string[];
-}
+// Re-export types for backward compat
+export type { Device, DiagnosticAlert, NetworkStats };
 
-export interface NetworkStats {
-  healthScore: number;
-  healthTrend: string;
-  totalDevices: number;
-  healthyCount: number;
-  warningCount: number;
-  criticalCount: number;
-  avgLatency: string;
-  packetLoss: string;
-  throughput: string;
-  activeChannels: string;
-  aiRecommendation: string;
-  bandUtilization: {
-    band: string;
-    percentage: number;
-    status: 'Congested' | 'Optimal' | 'Underutilized';
-    statusVariant: 'error' | 'primary' | 'neutral';
-  }[];
-}
-
+// ── Network-Wide Stats ───────────────────────────────────────
 export const INITIAL_NETWORK_STATS: NetworkStats = {
   healthScore: 82,
   healthTrend: '3%',
@@ -72,25 +24,27 @@ export const INITIAL_NETWORK_STATS: NetworkStats = {
   packetLoss: '0.4%',
   throughput: '340 Mbps',
   activeChannels: '1, 6, 36, 149',
-  aiRecommendation: 'Shift 5 devices from 2.4GHz to 5GHz to reduce immediate congestion. Channel 6 on 2.4GHz is experiencing high interference from neighboring networks.',
+  aiRecommendation:
+    'Shift 5 devices from 2.4GHz to 5GHz to reduce immediate congestion. Channel 6 on 2.4GHz is experiencing high interference from neighboring networks.',
   bandUtilization: [
-    { band: '2.4 GHz', percentage: 85, status: 'Congested', statusVariant: 'error' },
-    { band: '5 GHz', percentage: 45, status: 'Optimal', statusVariant: 'primary' },
-    { band: '6 GHz', percentage: 12, status: 'Underutilized', statusVariant: 'neutral' },
+    { band: '2.4 GHz', percentage: 85, deviceCount: 18, status: 'Congested', statusVariant: 'error' },
+    { band: '5 GHz', percentage: 45, deviceCount: 16, status: 'Optimal', statusVariant: 'primary' },
+    { band: '6 GHz', percentage: 12, deviceCount: 8, status: 'Underutilized', statusVariant: 'neutral' },
   ],
 };
 
+// ── Sample Devices (12+) ─────────────────────────────────────
 export const SAMPLE_DEVICES: Device[] = [
   {
     id: 'macbook-pro',
-    name: 'MacBook Pro',
+    name: 'MacBook Pro M3',
     mac: '00:1A:2B:3C:4D:5E',
     ip: '192.168.1.102',
     ap: 'AP-Lobby-Main',
     type: 'Laptop',
     icon: 'laptop_mac',
-    wifiStandard: 'Wi-Fi 6',
-    supportedBands: '2.4 / 5',
+    wifiStandard: 'Wi-Fi 6E',
+    supportedBands: '2.4 / 5 / 6',
     activeBand: '5GHz',
     rssi: '-55 dBm',
     rssiValue: -55,
@@ -111,18 +65,27 @@ export const SAMPLE_DEVICES: Device[] = [
     airtimeUtilization: 18,
     estDistance: '~ 4 - 6 meters',
     barrierImpact: 'Minimal (Direct Line)',
+    noiseFloor: -87,
+    frequencyMHz: 5180,
+    channelNumber: 36,
+    mcsIndex: 11,
+    qamModulation: '1024-QAM',
+    barrierType: 'none',
+    barrierCount: 0,
+    connectedSince: '2 hrs ago',
+    lastSeen: 'Now',
   },
   {
-    id: 'iphone-13',
-    name: 'iPhone 13',
+    id: 'iphone-15-pro',
+    name: 'iPhone 15 Pro',
     mac: 'A4:B1:C2:D3:E4:F5',
     ip: '192.168.1.145',
     ap: 'AP-Lobby-Main',
     type: 'Smartphone',
     icon: 'smartphone',
-    wifiStandard: 'Wi-Fi 6 (802.11ax)',
-    supportedBands: '2.4 GHz, 5 GHz',
-    activeBand: '2.4 GHz',
+    wifiStandard: 'Wi-Fi 6',
+    supportedBands: '2.4 / 5',
+    activeBand: '2.4GHz',
     rssi: '-68 dBm',
     rssiValue: -68,
     snr: '24 dB',
@@ -135,13 +98,22 @@ export const SAMPLE_DEVICES: Device[] = [
     status: 'Band Mismatch',
     statusVariant: 'warning',
     manufacturer: 'Apple Inc.',
-    channelWidth: '20/40/80 MHz',
+    channelWidth: '20 MHz',
     spatialStreams: '2x2 MIMO',
     retryRate: '12.0%',
     packetLoss: '0.5%',
     airtimeUtilization: 45,
     estDistance: '~ 12 - 18 meters',
     barrierImpact: 'Moderate (1-2 walls)',
+    noiseFloor: -92,
+    frequencyMHz: 2437,
+    channelNumber: 6,
+    mcsIndex: 7,
+    qamModulation: '256-QAM',
+    barrierType: 'drywall',
+    barrierCount: 2,
+    connectedSince: '45 mins ago',
+    lastSeen: 'Now',
   },
   {
     id: 'living-room-bulb',
@@ -173,6 +145,15 @@ export const SAMPLE_DEVICES: Device[] = [
     airtimeUtilization: 5,
     estDistance: '~ 3 - 5 meters',
     barrierImpact: 'None',
+    noiseFloor: -85,
+    frequencyMHz: 2412,
+    channelNumber: 1,
+    mcsIndex: 7,
+    qamModulation: '64-QAM',
+    barrierType: 'none',
+    barrierCount: 0,
+    connectedSince: '3 days ago',
+    lastSeen: 'Now',
   },
   {
     id: 'kids-tablet',
@@ -204,6 +185,15 @@ export const SAMPLE_DEVICES: Device[] = [
     airtimeUtilization: 60,
     estDistance: '~ 22 - 28 meters',
     barrierImpact: 'Severe (3+ concrete walls)',
+    noiseFloor: -90,
+    frequencyMHz: 5240,
+    channelNumber: 48,
+    mcsIndex: 5,
+    qamModulation: '64-QAM',
+    barrierType: 'concrete',
+    barrierCount: 3,
+    connectedSince: '1 hr ago',
+    lastSeen: 'Now',
   },
   {
     id: 'android-tv',
@@ -235,34 +225,444 @@ export const SAMPLE_DEVICES: Device[] = [
     airtimeUtilization: 72,
     estDistance: '~ 8 - 12 meters',
     barrierImpact: 'Light (1 drywall)',
+    noiseFloor: -83,
+    frequencyMHz: 5745,
+    channelNumber: 149,
+    mcsIndex: 9,
+    qamModulation: '256-QAM',
+    barrierType: 'drywall',
+    barrierCount: 1,
+    connectedSince: '5 hrs ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'samsung-s24',
+    name: 'Samsung S24 Ultra',
+    mac: 'D4:F5:A6:B7:C8:D9',
+    ip: '192.168.1.110',
+    ap: 'AP-Lobby-Main',
+    type: 'Smartphone',
+    icon: 'smartphone',
+    wifiStandard: 'Wi-Fi 7',
+    supportedBands: '2.4 / 5 / 6',
+    activeBand: '6GHz',
+    rssi: '-42 dBm',
+    rssiValue: -42,
+    snr: '48 dB',
+    snrValue: 48,
+    linkRate: '2880 Mbps',
+    linkRateValue: 2880,
+    maxTheoreticalRate: '5764 Mbps',
+    maxTheoreticalRateValue: 5764,
+    healthScore: 99,
+    status: 'Optimal',
+    statusVariant: 'success',
+    manufacturer: 'Samsung Electronics',
+    channelWidth: '320 MHz',
+    spatialStreams: '2x2 MIMO',
+    retryRate: '0.4%',
+    packetLoss: '0.0%',
+    airtimeUtilization: 8,
+    estDistance: '~ 2 - 3 meters',
+    barrierImpact: 'None (Line of Sight)',
+    noiseFloor: -90,
+    frequencyMHz: 6115,
+    channelNumber: 37,
+    mcsIndex: 13,
+    qamModulation: '4096-QAM',
+    barrierType: 'none',
+    barrierCount: 0,
+    connectedSince: '30 mins ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'pixel-8-pro',
+    name: 'Google Pixel 8 Pro',
+    mac: 'E6:A7:B8:C9:D0:E1',
+    ip: '192.168.1.133',
+    ap: 'AP-LivingRoom',
+    type: 'Smartphone',
+    icon: 'smartphone',
+    wifiStandard: 'Wi-Fi 6E',
+    supportedBands: '2.4 / 5 / 6',
+    activeBand: '5GHz',
+    rssi: '-58 dBm',
+    rssiValue: -58,
+    snr: '30 dB',
+    snrValue: 30,
+    linkRate: '960 Mbps',
+    linkRateValue: 960,
+    maxTheoreticalRate: '2400 Mbps',
+    maxTheoreticalRateValue: 2400,
+    healthScore: 91,
+    status: 'Optimal',
+    statusVariant: 'success',
+    manufacturer: 'Google LLC',
+    channelWidth: '80 MHz',
+    spatialStreams: '2x2 MIMO',
+    retryRate: '1.8%',
+    packetLoss: '0.1%',
+    airtimeUtilization: 22,
+    estDistance: '~ 6 - 8 meters',
+    barrierImpact: 'Light (1 wood door)',
+    noiseFloor: -88,
+    frequencyMHz: 5500,
+    channelNumber: 100,
+    mcsIndex: 10,
+    qamModulation: '1024-QAM',
+    barrierType: 'wood',
+    barrierCount: 1,
+    connectedSince: '1 hr ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'ipad-air',
+    name: 'iPad Air M2',
+    mac: 'F2:A3:B4:C5:D6:E7',
+    ip: '192.168.1.156',
+    ap: 'AP-Lobby-Secondary',
+    type: 'Tablet',
+    icon: 'tablet_mac',
+    wifiStandard: 'Wi-Fi 6E',
+    supportedBands: '2.4 / 5 / 6',
+    activeBand: '2.4GHz',
+    rssi: '-62 dBm',
+    rssiValue: -62,
+    snr: '28 dB',
+    snrValue: 28,
+    linkRate: '144 Mbps',
+    linkRateValue: 144,
+    maxTheoreticalRate: '2400 Mbps',
+    maxTheoreticalRateValue: 2400,
+    healthScore: 55,
+    status: 'Band Mismatch',
+    statusVariant: 'warning',
+    manufacturer: 'Apple Inc.',
+    channelWidth: '40 MHz',
+    spatialStreams: '2x2 MIMO',
+    retryRate: '9.2%',
+    packetLoss: '0.3%',
+    airtimeUtilization: 38,
+    estDistance: '~ 10 - 14 meters',
+    barrierImpact: 'Moderate (1 brick wall)',
+    noiseFloor: -90,
+    frequencyMHz: 2462,
+    channelNumber: 11,
+    mcsIndex: 7,
+    qamModulation: '256-QAM',
+    barrierType: 'brick',
+    barrierCount: 1,
+    connectedSince: '2 hrs ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'smart-thermostat',
+    name: 'Nest Thermostat',
+    mac: 'G8:H9:I0:J1:K2:L3',
+    ip: '192.168.1.215',
+    ap: 'AP-LivingRoom',
+    type: 'IoT',
+    icon: 'thermostat',
+    wifiStandard: 'Wi-Fi 4',
+    supportedBands: '2.4',
+    activeBand: '2.4GHz',
+    rssi: '-52 dBm',
+    rssiValue: -52,
+    snr: '35 dB',
+    snrValue: 35,
+    linkRate: '65 Mbps',
+    linkRateValue: 65,
+    maxTheoreticalRate: '150 Mbps',
+    maxTheoreticalRateValue: 150,
+    healthScore: 80,
+    status: 'Legacy Client',
+    statusVariant: 'info',
+    manufacturer: 'Google LLC',
+    channelWidth: '20 MHz',
+    spatialStreams: '1x1 SISO',
+    retryRate: '3.1%',
+    packetLoss: '0.0%',
+    airtimeUtilization: 8,
+    estDistance: '~ 5 - 7 meters',
+    barrierImpact: 'None',
+    noiseFloor: -87,
+    frequencyMHz: 2437,
+    channelNumber: 6,
+    mcsIndex: 7,
+    qamModulation: '64-QAM',
+    barrierType: 'none',
+    barrierCount: 0,
+    connectedSince: '14 days ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'office-printer',
+    name: 'HP LaserJet Pro',
+    mac: 'M4:N5:O6:P7:Q8:R9',
+    ip: '192.168.1.230',
+    ap: 'AP-Lobby-Secondary',
+    type: 'Printer',
+    icon: 'print',
+    wifiStandard: 'Wi-Fi 4',
+    supportedBands: '2.4',
+    activeBand: '2.4GHz',
+    rssi: '-71 dBm',
+    rssiValue: -71,
+    snr: '16 dB',
+    snrValue: 16,
+    linkRate: '54 Mbps',
+    linkRateValue: 54,
+    maxTheoreticalRate: '150 Mbps',
+    maxTheoreticalRateValue: 150,
+    healthScore: 58,
+    status: 'Legacy Client',
+    statusVariant: 'info',
+    manufacturer: 'HP Inc.',
+    channelWidth: '20 MHz',
+    spatialStreams: '1x1 SISO',
+    retryRate: '6.8%',
+    packetLoss: '0.2%',
+    airtimeUtilization: 32,
+    estDistance: '~ 14 - 18 meters',
+    barrierImpact: 'Moderate (2 drywalls)',
+    noiseFloor: -87,
+    frequencyMHz: 2437,
+    channelNumber: 6,
+    mcsIndex: 5,
+    qamModulation: '64-QAM',
+    barrierType: 'drywall',
+    barrierCount: 2,
+    connectedSince: '7 days ago',
+    lastSeen: '5 mins ago',
+  },
+  {
+    id: 'security-camera',
+    name: 'Ring Doorbell Pro',
+    mac: 'S0:T1:U2:V3:W4:X5',
+    ip: '192.168.1.242',
+    ap: 'AP-Lobby-Main',
+    type: 'IoT',
+    icon: 'videocam',
+    wifiStandard: 'Wi-Fi 5',
+    supportedBands: '2.4 / 5',
+    activeBand: '5GHz',
+    rssi: '-74 dBm',
+    rssiValue: -74,
+    snr: '14 dB',
+    snrValue: 14,
+    linkRate: '173 Mbps',
+    linkRateValue: 173,
+    maxTheoreticalRate: '433 Mbps',
+    maxTheoreticalRateValue: 433,
+    healthScore: 52,
+    status: 'Weak Signal',
+    statusVariant: 'error',
+    manufacturer: 'Ring (Amazon)',
+    channelWidth: '40 MHz',
+    spatialStreams: '1x1 SISO',
+    retryRate: '18.2%',
+    packetLoss: '2.1%',
+    airtimeUtilization: 55,
+    estDistance: '~ 18 - 24 meters',
+    barrierImpact: 'Heavy (exterior brick wall)',
+    noiseFloor: -88,
+    frequencyMHz: 5180,
+    channelNumber: 36,
+    mcsIndex: 6,
+    qamModulation: '64-QAM',
+    barrierType: 'brick',
+    barrierCount: 1,
+    connectedSince: '30 days ago',
+    lastSeen: 'Now',
+  },
+  {
+    id: 'gaming-pc',
+    name: 'Gaming Desktop',
+    mac: 'Y6:Z7:A8:B9:C0:D1',
+    ip: '192.168.1.105',
+    ap: 'AP-LivingRoom',
+    type: 'Desktop',
+    icon: 'desktop_windows',
+    wifiStandard: 'Wi-Fi 6E',
+    supportedBands: '2.4 / 5 / 6',
+    activeBand: '6GHz',
+    rssi: '-38 dBm',
+    rssiValue: -38,
+    snr: '52 dB',
+    snrValue: 52,
+    linkRate: '2400 Mbps',
+    linkRateValue: 2400,
+    maxTheoreticalRate: '4800 Mbps',
+    maxTheoreticalRateValue: 4800,
+    healthScore: 97,
+    status: 'Optimal',
+    statusVariant: 'success',
+    manufacturer: 'Intel Corporation',
+    channelWidth: '160 MHz',
+    spatialStreams: '2x2 MIMO',
+    retryRate: '0.6%',
+    packetLoss: '0.0%',
+    airtimeUtilization: 12,
+    estDistance: '~ 1 - 2 meters',
+    barrierImpact: 'None (Line of Sight)',
+    noiseFloor: -90,
+    frequencyMHz: 6195,
+    channelNumber: 53,
+    mcsIndex: 11,
+    qamModulation: '1024-QAM',
+    barrierType: 'none',
+    barrierCount: 0,
+    connectedSince: '8 hrs ago',
+    lastSeen: 'Now',
   },
 ];
 
+// ── Diagnostic Alerts Feed ───────────────────────────────────
 export const DIAGNOSTICS_FEED: DiagnosticAlert[] = [
   {
     id: 'alert-1',
     title: 'Channel Congestion in 2.4GHz',
     timestamp: '2 mins ago',
-    description: 'Overlapping networks detected on Channel 6 causing severe packet loss for legacy IoT devices.',
+    description:
+      'Overlapping networks detected on Channel 6 causing severe packet loss for legacy IoT devices.',
     severity: 'critical',
     icon: 'sensors_off',
     actionText: 'Analyze Channel Map',
+    recommendation: 'Switch 2.4 GHz AP to Channel 1 or 11 to avoid 4 overlapping SSIDs.',
   },
   {
     id: 'alert-2',
     title: 'Band Mismatch Detected',
     timestamp: '15 mins ago',
-    description: '3 dual-band capable devices are currently connected to the crowded 2.4GHz band instead of 5GHz.',
+    description:
+      '3 dual-band capable devices are currently connected to the crowded 2.4GHz band instead of 5GHz.',
     severity: 'warning',
     icon: 'swap_calls',
-    impactedDevices: ['MacBook-Pro-14', 'iPhone-13', 'Smart-TV-LivingRoom'],
+    impactedDevices: ['iPhone 15 Pro', 'iPad Air M2', 'Smart-TV-LivingRoom'],
+    recommendation: 'Enable 802.11k/v band steering on the AP or force reconnection to 5GHz SSID.',
   },
   {
     id: 'alert-3',
     title: 'New 6GHz Client Identified',
     timestamp: '1 hr ago',
-    description: 'A Wi-Fi 6E compatible device has joined the network and successfully negotiated a 6GHz connection.',
+    description:
+      'A Wi-Fi 6E compatible device has joined the network and successfully negotiated a 6GHz connection.',
     severity: 'info',
     icon: 'new_releases',
+    recommendation: 'No action required. Consider migrating more capable devices to 6GHz for optimal performance.',
+  },
+  {
+    id: 'alert-4',
+    title: 'Weak Signal: Kids Tablet',
+    timestamp: '8 mins ago',
+    description:
+      'Kids Tablet (Samsung) RSSI dropped to -78 dBm with 24.5% retry rate. 3+ concrete walls detected in RF path.',
+    severity: 'critical',
+    icon: 'signal_wifi_bad',
+    impactedDevices: ['Kids Tablet'],
+    recommendation: 'Deploy a mesh AP node near the kids room or relocate the AP closer.',
+  },
+  {
+    id: 'alert-5',
+    title: 'Legacy Airtime Drag',
+    timestamp: '30 mins ago',
+    description:
+      'Wi-Fi 4 legacy clients consuming 32% shared airtime on 2.4GHz, slowing down modern clients.',
+    severity: 'warning',
+    icon: 'hourglass_top',
+    impactedDevices: ['Living Room Bulb', 'Nest Thermostat', 'HP LaserJet Pro'],
+    recommendation: 'Move legacy IoT to a dedicated 2.4GHz SSID with Airtime Fairness enabled.',
+  },
+];
+
+// ── Access Points ────────────────────────────────────────────
+export const ACCESS_POINTS: AccessPoint[] = [
+  {
+    id: 'ap-lobby-main',
+    name: 'AP-Lobby-Main',
+    model: 'UniFi U6-Pro',
+    location: 'Lobby / Entrance',
+    connectedDevices: 18,
+    maxCapacity: 50,
+    load: 68,
+    channels: [
+      { band: '2.4GHz', channel: 6, width: 20 },
+      { band: '5GHz', channel: 36, width: 80 },
+      { band: '6GHz', channel: 37, width: 160 },
+    ],
+    status: 'Online',
+  },
+  {
+    id: 'ap-lobby-secondary',
+    name: 'AP-Lobby-Secondary',
+    model: 'UniFi U6-Lite',
+    location: 'Hallway / Bedrooms',
+    connectedDevices: 12,
+    maxCapacity: 30,
+    load: 45,
+    channels: [
+      { band: '2.4GHz', channel: 11, width: 20 },
+      { band: '5GHz', channel: 48, width: 40 },
+    ],
+    status: 'Online',
+  },
+  {
+    id: 'ap-livingroom',
+    name: 'AP-LivingRoom',
+    model: 'UniFi U7-Pro',
+    location: 'Living Room',
+    connectedDevices: 12,
+    maxCapacity: 60,
+    load: 82,
+    channels: [
+      { band: '2.4GHz', channel: 1, width: 20 },
+      { band: '5GHz', channel: 149, width: 80 },
+      { band: '6GHz', channel: 53, width: 320 },
+    ],
+    status: 'Overloaded',
+  },
+];
+
+// ── Roaming Events ───────────────────────────────────────────
+export const ROAMING_EVENTS: RoamingEvent[] = [
+  {
+    deviceId: 'iphone-15-pro',
+    deviceName: 'iPhone 15 Pro',
+    fromAP: 'AP-LivingRoom',
+    toAP: 'AP-Lobby-Main',
+    timestamp: '10 mins ago',
+    latencyMs: 42,
+    protocol: '802.11v',
+    success: true,
+  },
+  {
+    deviceId: 'pixel-8-pro',
+    deviceName: 'Google Pixel 8 Pro',
+    fromAP: 'AP-Lobby-Secondary',
+    toAP: 'AP-LivingRoom',
+    timestamp: '25 mins ago',
+    latencyMs: 18,
+    protocol: '802.11r',
+    success: true,
+  },
+  {
+    deviceId: 'kids-tablet',
+    deviceName: 'Kids Tablet',
+    fromAP: 'AP-Lobby-Main',
+    toAP: 'AP-Lobby-Secondary',
+    timestamp: '1 hr ago',
+    latencyMs: 340,
+    protocol: 'Legacy',
+    success: true,
+  },
+  {
+    deviceId: 'ipad-air',
+    deviceName: 'iPad Air M2',
+    fromAP: 'AP-LivingRoom',
+    toAP: 'AP-Lobby-Secondary',
+    timestamp: '2 hrs ago',
+    latencyMs: 95,
+    protocol: '802.11k',
+    success: false,
   },
 ];

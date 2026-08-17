@@ -9,10 +9,9 @@ export default function Sidebar() {
   const navItems = [
     { name: 'Dashboard', href: '/', icon: 'dashboard' },
     { name: 'Devices', href: '/devices', icon: 'router' },
-    { name: 'Diagnostics', href: '/devices/iphone-13', icon: 'troubleshoot' },
-    { name: 'Network Health', href: '#', icon: 'monitor_heart' },
-    { name: 'RF Analysis', href: '#', icon: 'analytics' },
-    { name: 'Settings', href: '#', icon: 'settings' },
+    { name: 'RF Analysis', href: '/rf-analysis', icon: 'analytics' },
+    { name: 'Network Health', href: '/network-health', icon: 'monitor_heart' },
+    { name: 'Settings', href: '/settings', icon: 'settings' },
   ];
 
   return (
@@ -60,6 +59,12 @@ export default function Sidebar() {
           );
         })}
       </ul>
+
+      {/* Live Status Pill */}
+      <div className="mb-sm px-md py-xs bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-xs">
+        <span className="w-2 h-2 rounded-full bg-primary indicator-pulse" />
+        <span className="font-label-md text-label-md text-primary font-semibold">Live Monitoring</span>
+      </div>
 
       {/* Admin Profile Area */}
       <div className="mt-auto pt-md border-t border-outline-variant flex items-center gap-sm">

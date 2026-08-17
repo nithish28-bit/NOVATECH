@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/DashboardLayout';
+import PieChart from '@/components/PieChart';
 import { INITIAL_NETWORK_STATS, DIAGNOSTICS_FEED } from '@/lib/data';
 
 export default function DashboardPage() {
@@ -15,6 +16,19 @@ export default function DashboardPage() {
       setIsRefreshing(false);
     }, 800);
   };
+
+  // Pie chart data from band utilization
+  const pieData = stats.bandUtilization.map((b) => ({
+    label: b.band,
+    value: b.percentage,
+    deviceCount: b.deviceCount,
+    color:
+      b.statusVariant === 'error'
+        ? '#ba1a1a'
+        : b.statusVariant === 'primary'
+        ? '#0058be'
+        : '#727785',
+  }));
 
   return (
     <DashboardLayout title="Dashboard Overview">
@@ -108,9 +122,9 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Middle Section: Visualizations & Summary */}
+      {/* Middle Section: Pie Chart & Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-md">
-        {/* Band Distribution Chart */}
+        {/* Band Distribution — PIE CHART */}
         <div className="bg-surface-container-lowest rounded-xl shadow-[0px_4px_12px_rgba(30,64,175,0.05)] border border-outline-variant lg:col-span-2 flex flex-col h-full overflow-hidden">
           <div className="p-md border-b border-outline-variant flex justify-between items-center bg-surface-bright">
             <div>
@@ -128,69 +142,45 @@ export default function DashboardPage() {
               Details <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
             </Link>
           </div>
-          <div className="p-md flex-grow bg-data-grid relative flex items-end gap-md px-xl overflow-hidden" style={{ minHeight: '320px' }}>
-            {/* Y-Axis labels */}
-            <div className="absolute left-4 top-4 bottom-16 flex flex-col justify-between text-on-surface-variant font-mono-data text-[10px] opacity-70 z-10">
-              <span>100%</span>
-              <span>75%</span>
-              <span>50%</span>
-              <span>25%</span>
-              <span>0%</span>
+          <div className="p-md flex-grow flex flex-col md:flex-row items-center justify-center gap-xl" style={{ minHeight: '340px' }}>
+            {/* Pie Chart */}
+            <PieChart data={pieData} size={240} innerRadius={65} />
+
+            {/* Band detail cards */}
+            <div className="flex flex-col gap-sm flex-1 max-w-sm">
+              {stats.bandUtilization.map((band) => (
+                <div
+                  key={band.band}
+                  className="bg-surface-container-low rounded-lg p-sm border border-surface-container flex items-center justify-between"
+                >
+                  <div className="flex items-center gap-sm">
+                    <span
+                      className="w-3 h-3 rounded-full flex-shrink-0"
+                      style={{
+                        backgroundColor:
+                          band.statusVariant === 'error'
+                            ? '#ba1a1a'
+                            : band.statusVariant === 'primary'
+                            ? '#0058be'
+                            : '#727785',
+                      }}
+                    />
+                    <div>
+                      <p className="font-label-md text-label-md text-on-surface font-semibold">{band.band}</p>
+                      <p className="font-body-md text-[11px] text-on-surface-variant">{band.deviceCount} devices</p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-mono-data text-mono-data text-on-surface font-bold">{band.percentage}%</span>
+                    <p className={`text-[10px] font-semibold ${
+                      band.status === 'Congested' ? 'text-error' : band.status === 'Optimal' ? 'text-primary' : 'text-on-surface-variant'
+                    }`}>
+                      {band.status}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
-
-            {/* Bars container — fixed height so percentage bars stay bounded */}
-            <div className="flex items-end gap-md w-full ml-8" style={{ height: '240px' }}>
-              {/* 2.4GHz Bar */}
-              <div className="flex-1 flex flex-col items-center justify-end h-full group">
-                <div
-                  className="w-full max-w-[80px] bg-error-container rounded-t-md relative transition-all duration-300 group-hover:bg-error/30 border-t-2 border-error"
-                  style={{ height: '85%' }}
-                >
-                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-error font-bold text-sm whitespace-nowrap">
-                    85%
-                  </div>
-                </div>
-                <div className="mt-sm text-center">
-                  <p className="font-semibold text-on-surface text-sm">2.4 GHz</p>
-                  <p className="text-[11px] text-on-surface-variant">Congested</p>
-                </div>
-              </div>
-
-              {/* 5GHz Bar */}
-              <div className="flex-1 flex flex-col items-center justify-end h-full group">
-                <div
-                  className="w-full max-w-[80px] bg-primary-fixed rounded-t-md relative transition-all duration-300 group-hover:bg-primary/30 border-t-2 border-primary"
-                  style={{ height: '45%' }}
-                >
-                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-primary font-bold text-sm whitespace-nowrap">
-                    45%
-                  </div>
-                </div>
-                <div className="mt-sm text-center">
-                  <p className="font-semibold text-on-surface text-sm">5 GHz</p>
-                  <p className="text-[11px] text-on-surface-variant">Optimal</p>
-                </div>
-              </div>
-
-              {/* 6GHz Bar */}
-              <div className="flex-1 flex flex-col items-center justify-end h-full group">
-                <div
-                  className="w-full max-w-[80px] bg-surface-container-high rounded-t-md relative transition-all duration-300 group-hover:bg-outline-variant/50 border-t-2 border-outline"
-                  style={{ height: '12%' }}
-                >
-                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-on-surface-variant font-bold text-sm whitespace-nowrap">
-                    12%
-                  </div>
-                </div>
-                <div className="mt-sm text-center">
-                  <p className="font-semibold text-on-surface text-sm">6 GHz</p>
-                  <p className="text-[11px] text-on-surface-variant">Underutilized</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Baseline */}
-            <div className="absolute bottom-14 left-12 right-4 h-[1px] bg-outline-variant" />
           </div>
         </div>
 
@@ -264,9 +254,12 @@ export default function DashboardPage() {
                   <span className="font-mono-data text-[11px] text-on-surface-variant">{item.timestamp}</span>
                 </div>
                 <p className="font-body-md text-body-md text-on-surface-variant mb-sm">{item.description}</p>
+                {item.recommendation && (
+                  <p className="font-body-md text-[12px] text-primary mb-sm italic">{item.recommendation}</p>
+                )}
                 {item.actionText && (
                   <Link
-                    href="/devices"
+                    href="/rf-analysis"
                     className="font-label-md text-label-md text-primary hover:text-on-primary-fixed-variant border border-outline-variant px-sm py-1 rounded hover:bg-surface-container-low transition-colors inline-block"
                   >
                     {item.actionText}
