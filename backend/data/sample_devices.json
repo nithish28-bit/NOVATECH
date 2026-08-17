@@ -1,0 +1,266 @@
+[
+  {
+    "mac": "00:1A:2B:3C:4D:5E",
+    "hostname": "MacBook-Pro-M3",
+    "manufacturer": "Apple Inc.",
+    "model": "MacBook Pro 16 (2023)",
+    "device_type": "Laptop",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 6E",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "160MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 2400
+    },
+    "current_connection": {
+      "active_band": "5GHz",
+      "channel": 36,
+      "channel_width": "80MHz",
+      "link_rate": 1200,
+      "frequency_mhz": 5180
+    }
+  },
+  {
+    "mac": "A4:B1:C2:D3:E4:F5",
+    "hostname": "Naresh-iPhone-15-Pro",
+    "manufacturer": "Apple Inc.",
+    "model": "iPhone 15 Pro",
+    "device_type": "Smartphone",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 6E",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "160MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 2400
+    },
+    "current_connection": {
+      "active_band": "2.4GHz",
+      "channel": 6,
+      "channel_width": "20MHz",
+      "link_rate": 72,
+      "frequency_mhz": 2437
+    }
+  },
+  {
+    "mac": "A4:E5:7C:88:99:AA",
+    "hostname": "Living-Room-Bulb",
+    "manufacturer": "Philips Hue",
+    "model": "Smart LED Strip v2",
+    "device_type": "IoT",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 4",
+      "supported_bands": ["2.4GHz"],
+      "channel_width": "20MHz",
+      "spatial_streams": 1,
+      "mimo": "1x1 SISO",
+      "theoretical_phy_rate": 150
+    },
+    "current_connection": {
+      "active_band": "2.4GHz",
+      "channel": 1,
+      "channel_width": "20MHz",
+      "link_rate": 72,
+      "frequency_mhz": 2412
+    }
+  },
+  {
+    "mac": "C0:25:E9:12:34:56",
+    "hostname": "Kids-Tablet",
+    "manufacturer": "Samsung Electronics",
+    "model": "Galaxy Tab A8",
+    "device_type": "Tablet",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 5",
+      "supported_bands": ["2.4GHz", "5GHz"],
+      "channel_width": "80MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 866
+    },
+    "current_connection": {
+      "active_band": "5GHz",
+      "channel": 48,
+      "channel_width": "40MHz",
+      "link_rate": 86,
+      "frequency_mhz": 5240
+    }
+  },
+  {
+    "mac": "B8:27:EB:AA:BB:CC",
+    "hostname": "Android-TV-Bravia",
+    "manufacturer": "Sony Corporation",
+    "model": "Bravia 4K TV",
+    "device_type": "Media",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 5",
+      "supported_bands": ["2.4GHz", "5GHz"],
+      "channel_width": "80MHz",
+      "spatial_streams": 1,
+      "mimo": "1x1 SISO",
+      "theoretical_phy_rate": 433
+    },
+    "current_connection": {
+      "active_band": "5GHz",
+      "channel": 149,
+      "channel_width": "80MHz",
+      "link_rate": 433,
+      "frequency_mhz": 5745
+    }
+  },
+  {
+    "mac": "D4:F5:A6:B7:C8:D9",
+    "hostname": "Samsung-S24-Ultra",
+    "manufacturer": "Samsung Electronics",
+    "model": "Galaxy S24 Ultra",
+    "device_type": "Smartphone",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 7",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "320MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 5764
+    },
+    "current_connection": {
+      "active_band": "6GHz",
+      "channel": 37,
+      "channel_width": "320MHz",
+      "link_rate": 2880,
+      "frequency_mhz": 6115
+    }
+  },
+  {
+    "mac": "E6:A7:B8:C9:D0:E1",
+    "hostname": "Pixel-8-Pro",
+    "manufacturer": "Google LLC",
+    "model": "Pixel 8 Pro",
+    "device_type": "Smartphone",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 6E",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "160MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 2400
+    },
+    "current_connection": {
+      "active_band": "5GHz",
+      "channel": 100,
+      "channel_width": "80MHz",
+      "link_rate": 960,
+      "frequency_mhz": 5500
+    }
+  },
+  {
+    "mac": "F2:A3:B4:C5:D6:E7",
+    "hostname": "iPad-Air-M2",
+    "manufacturer": "Apple Inc.",
+    "model": "iPad Air M2",
+    "device_type": "Tablet",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 6E",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "160MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 2400
+    },
+    "current_connection": {
+      "active_band": "2.4GHz",
+      "channel": 11,
+      "channel_width": "40MHz",
+      "link_rate": 144,
+      "frequency_mhz": 2462
+    }
+  },
+  {
+    "mac": "G8:H9:I0:J1:K2:L3",
+    "hostname": "Nest-Thermostat",
+    "manufacturer": "Google LLC",
+    "model": "Nest Learning Thermostat v3",
+    "device_type": "IoT",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 4",
+      "supported_bands": ["2.4GHz"],
+      "channel_width": "20MHz",
+      "spatial_streams": 1,
+      "mimo": "1x1 SISO",
+      "theoretical_phy_rate": 150
+    },
+    "current_connection": {
+      "active_band": "2.4GHz",
+      "channel": 6,
+      "channel_width": "20MHz",
+      "link_rate": 65,
+      "frequency_mhz": 2437
+    }
+  },
+  {
+    "mac": "M4:N5:O6:P7:Q8:R9",
+    "hostname": "HP-LaserJet-Pro",
+    "manufacturer": "HP Inc.",
+    "model": "LaserJet Pro M404dw",
+    "device_type": "Printer",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 4",
+      "supported_bands": ["2.4GHz"],
+      "channel_width": "20MHz",
+      "spatial_streams": 1,
+      "mimo": "1x1 SISO",
+      "theoretical_phy_rate": 150
+    },
+    "current_connection": {
+      "active_band": "2.4GHz",
+      "channel": 6,
+      "channel_width": "20MHz",
+      "link_rate": 54,
+      "frequency_mhz": 2437
+    }
+  },
+  {
+    "mac": "S0:T1:U2:V3:W4:X5",
+    "hostname": "Ring-Doorbell-Pro",
+    "manufacturer": "Ring (Amazon)",
+    "model": "Video Doorbell Pro 2",
+    "device_type": "IoT",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 5",
+      "supported_bands": ["2.4GHz", "5GHz"],
+      "channel_width": "40MHz",
+      "spatial_streams": 1,
+      "mimo": "1x1 SISO",
+      "theoretical_phy_rate": 433
+    },
+    "current_connection": {
+      "active_band": "5GHz",
+      "channel": 36,
+      "channel_width": "40MHz",
+      "link_rate": 173,
+      "frequency_mhz": 5180
+    }
+  },
+  {
+    "mac": "Y6:Z7:A8:B9:C0:D1",
+    "hostname": "Gaming-Desktop",
+    "manufacturer": "Intel Corporation",
+    "model": "Custom PC (Intel AX210)",
+    "device_type": "Desktop",
+    "capabilities": {
+      "wifi_standard": "Wi-Fi 6E",
+      "supported_bands": ["2.4GHz", "5GHz", "6GHz"],
+      "channel_width": "160MHz",
+      "spatial_streams": 2,
+      "mimo": "2x2 MIMO",
+      "theoretical_phy_rate": 2400
+    },
+    "current_connection": {
+      "active_band": "6GHz",
+      "channel": 53,
+      "channel_width": "160MHz",
+      "link_rate": 2400,
+      "frequency_mhz": 6195
+    }
+  }
+]
