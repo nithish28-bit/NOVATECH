@@ -16,7 +16,7 @@ export default function Sidebar() {
   ];
 
   return (
-    <nav className="hidden md:flex flex-col w-[260px] h-screen bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 z-40 p-md flex-shrink-0">
+    <nav className="hidden md:flex flex-col w-[260px] h-screen bg-surface-container-low border-r border-outline-variant fixed left-0 top-0 z-40 px-md pt-md pb-lg flex-shrink-0">
       {/* Brand Logo Area */}
       <div className="mb-xl flex items-center gap-sm">
         <span className="material-symbols-outlined text-primary text-3xl">wifi_tethering</span>

@@ -55,21 +55,21 @@ export default function DeviceDiagnosticsPage({ params }: PageProps) {
             <span className="font-label-md text-label-md">/</span>
             <span className="font-label-md text-label-md text-on-surface">Device Details</span>
           </div>
-          <div className="flex items-center gap-md">
-            <div className="w-14 h-14 rounded-xl bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary shadow-sm flex-shrink-0">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 min-w-[3.5rem] rounded-xl bg-primary-fixed border border-primary-fixed-dim flex items-center justify-center text-primary shadow-sm flex-shrink-0">
               <span className="material-symbols-outlined text-[32px] fill-icon">
                 {device.icon}
               </span>
             </div>
             <div>
-              <h2 className="font-headline-md text-headline-md font-semibold text-on-surface flex items-center gap-sm flex-wrap">
+              <h2 className="text-xl font-semibold text-on-surface flex items-center gap-3 flex-wrap">
                 {device.name}
-                <span className="px-2 py-1 rounded text-[11px] font-bold tracking-wide uppercase bg-error-container text-on-error-container flex items-center gap-1 border border-error/20">
+                <span className="px-2.5 py-1 rounded text-[11px] font-bold tracking-wide uppercase bg-error-container text-on-error-container flex items-center gap-1.5 border border-error/20">
                   <span className="w-1.5 h-1.5 rounded-full bg-error indicator-pulse" />
                   {device.status}
                 </span>
               </h2>
-              <p className="font-mono-data text-mono-data text-on-surface-variant mt-1">
+              <p className="font-mono-data text-sm text-on-surface-variant mt-1">
                 IP: {device.ip} • Connected to: {device.ap}
               </p>
             </div>
@@ -302,8 +302,8 @@ export default function DeviceDiagnosticsPage({ params }: PageProps) {
           <div className="absolute -right-10 -bottom-10 opacity-10 pointer-events-none text-on-surface">
             <span className="material-symbols-outlined text-[150px]">lightbulb</span>
           </div>
-          <div className="flex gap-md relative z-10">
-            <div className="w-12 h-12 rounded-full bg-error text-on-error flex items-center justify-center shrink-0 shadow-md">
+          <div className="flex gap-4 relative z-10">
+            <div className="w-12 h-12 min-w-[3rem] rounded-full bg-error text-white flex items-center justify-center shrink-0 shadow-md">
               <span className="material-symbols-outlined text-[24px]">priority_high</span>
             </div>
             <div>

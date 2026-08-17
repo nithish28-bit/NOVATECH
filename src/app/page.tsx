@@ -128,9 +128,9 @@ export default function DashboardPage() {
               Details <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
             </Link>
           </div>
-          <div className="p-md flex-grow bg-data-grid relative min-h-[300px] flex items-end pb-xl pt-xl gap-md px-xl">
+          <div className="p-md flex-grow bg-data-grid relative flex items-end gap-md px-xl overflow-hidden" style={{ minHeight: '320px' }}>
             {/* Y-Axis labels */}
-            <div className="absolute left-4 top-0 bottom-12 flex flex-col justify-between text-on-surface-variant font-mono-data text-[10px] opacity-70">
+            <div className="absolute left-4 top-4 bottom-16 flex flex-col justify-between text-on-surface-variant font-mono-data text-[10px] opacity-70 z-10">
               <span>100%</span>
               <span>75%</span>
               <span>50%</span>
@@ -138,56 +138,59 @@ export default function DashboardPage() {
               <span>0%</span>
             </div>
 
-            {/* 2.4GHz Bar */}
-            <div className="flex-1 flex flex-col items-center justify-end h-full group">
-              <div
-                className="w-full max-w-[80px] bg-error-container rounded-t-md relative transition-all duration-300 group-hover:bg-error/30 border-t-2 border-error"
-                style={{ height: '85%' }}
-              >
-                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 font-mono-data text-mono-data text-error font-bold">
-                  85%
+            {/* Bars container — fixed height so percentage bars stay bounded */}
+            <div className="flex items-end gap-md w-full ml-8" style={{ height: '240px' }}>
+              {/* 2.4GHz Bar */}
+              <div className="flex-1 flex flex-col items-center justify-end h-full group">
+                <div
+                  className="w-full max-w-[80px] bg-error-container rounded-t-md relative transition-all duration-300 group-hover:bg-error/30 border-t-2 border-error"
+                  style={{ height: '85%' }}
+                >
+                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-error font-bold text-sm whitespace-nowrap">
+                    85%
+                  </div>
+                </div>
+                <div className="mt-sm text-center">
+                  <p className="font-semibold text-on-surface text-sm">2.4 GHz</p>
+                  <p className="text-[11px] text-on-surface-variant">Congested</p>
                 </div>
               </div>
-              <div className="mt-sm text-center">
-                <p className="font-label-md text-label-md text-on-surface font-semibold">2.4 GHz</p>
-                <p className="font-body-md text-[11px] text-on-surface-variant">Congested</p>
-              </div>
-            </div>
 
-            {/* 5GHz Bar */}
-            <div className="flex-1 flex flex-col items-center justify-end h-full group">
-              <div
-                className="w-full max-w-[80px] bg-primary-fixed rounded-t-md relative transition-all duration-300 group-hover:bg-primary/30 border-t-2 border-primary"
-                style={{ height: '45%' }}
-              >
-                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 font-mono-data text-mono-data text-primary font-bold">
-                  45%
+              {/* 5GHz Bar */}
+              <div className="flex-1 flex flex-col items-center justify-end h-full group">
+                <div
+                  className="w-full max-w-[80px] bg-primary-fixed rounded-t-md relative transition-all duration-300 group-hover:bg-primary/30 border-t-2 border-primary"
+                  style={{ height: '45%' }}
+                >
+                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-primary font-bold text-sm whitespace-nowrap">
+                    45%
+                  </div>
+                </div>
+                <div className="mt-sm text-center">
+                  <p className="font-semibold text-on-surface text-sm">5 GHz</p>
+                  <p className="text-[11px] text-on-surface-variant">Optimal</p>
                 </div>
               </div>
-              <div className="mt-sm text-center">
-                <p className="font-label-md text-label-md text-on-surface font-semibold">5 GHz</p>
-                <p className="font-body-md text-[11px] text-on-surface-variant">Optimal</p>
-              </div>
-            </div>
 
-            {/* 6GHz Bar */}
-            <div className="flex-1 flex flex-col items-center justify-end h-full group">
-              <div
-                className="w-full max-w-[80px] bg-surface-container-high rounded-t-md relative transition-all duration-300 group-hover:bg-outline-variant/50 border-t-2 border-outline"
-                style={{ height: '12%' }}
-              >
-                <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 font-mono-data text-mono-data text-on-surface-variant font-bold">
-                  12%
+              {/* 6GHz Bar */}
+              <div className="flex-1 flex flex-col items-center justify-end h-full group">
+                <div
+                  className="w-full max-w-[80px] bg-surface-container-high rounded-t-md relative transition-all duration-300 group-hover:bg-outline-variant/50 border-t-2 border-outline"
+                  style={{ height: '12%' }}
+                >
+                  <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 font-mono-data text-on-surface-variant font-bold text-sm whitespace-nowrap">
+                    12%
+                  </div>
                 </div>
-              </div>
-              <div className="mt-sm text-center">
-                <p className="font-label-md text-label-md text-on-surface font-semibold">6 GHz</p>
-                <p className="font-body-md text-[11px] text-on-surface-variant">Underutilized</p>
+                <div className="mt-sm text-center">
+                  <p className="font-semibold text-on-surface text-sm">6 GHz</p>
+                  <p className="text-[11px] text-on-surface-variant">Underutilized</p>
+                </div>
               </div>
             </div>
 
             {/* Baseline */}
-            <div className="absolute bottom-16 left-12 right-4 h-[1px] bg-outline-variant" />
+            <div className="absolute bottom-14 left-12 right-4 h-[1px] bg-outline-variant" />
           </div>
         </div>
 
