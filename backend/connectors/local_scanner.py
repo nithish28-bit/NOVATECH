@@ -410,11 +410,14 @@ class LocalNetworkScanner(RouterConnector):
         """
         Discover devices on the local network via ARP table.
         Enriches with hostname resolution and OUI manufacturer lookup.
+        Only returns devices connected TO the router — the router/gateway itself
+        is excluded (it shows in router status instead).
         """
         arp_entries = await self._get_arp_entries()
         wifi = self._wifi_info
         gw_info = await self._get_gateway_info()
         local_ip = gw_info.get("local_ip", "")
+        gateway_ip = gw_info.get("gateway", "")
 
         now_iso = datetime.utcnow().isoformat() + "Z"
         clients: List[ClientTelemetry] = []
@@ -426,6 +429,11 @@ class LocalNetworkScanner(RouterConnector):
 
             # Skip our own IP
             if ip == local_ip:
+                continue
+
+            # Skip the gateway/router — it's not a "connected device",
+            # it IS the router. It's shown in router status instead.
+            if ip == gateway_ip:
                 continue
 
             manufacturer = self._lookup_manufacturer(mac)
@@ -445,26 +453,21 @@ class LocalNetworkScanner(RouterConnector):
             if not hostname:
                 hostname = f"device-{ip.split('.')[-1]}"
 
-            # Determine if this is the gateway (hotspot device)
-            is_gateway = (ip == gw_info.get("gateway"))
-            if is_gateway:
-                hostname = f"{wifi.get('ssid', 'Gateway')} (Hotspot)"
-
             clients.append(ClientTelemetry(
                 mac=mac,
                 hostname=hostname,
                 manufacturer=manufacturer if manufacturer != "Unknown" else None,
                 band=wifi.get("band_normalized"),
                 channel=wifi.get("channel") if isinstance(wifi.get("channel"), int) else None,
-                rssi=wifi.get("rssi_dbm") if is_gateway else None,
+                rssi=None,
                 snr=None,
-                tx_rate=wifi.get("tx_rate") if is_gateway else None,
-                rx_rate=wifi.get("rx_rate") if is_gateway else None,
-                link_rate=wifi.get("tx_rate") if is_gateway else None,
+                tx_rate=None,
+                rx_rate=None,
+                link_rate=None,
                 retry_rate=None,
                 packet_loss=None,
                 connection_time=None,
-                signal_quality=wifi.get("signal_percent") if is_gateway else None,
+                signal_quality=None,
                 spatial_streams=None,
                 timestamp=now_iso
             ))
