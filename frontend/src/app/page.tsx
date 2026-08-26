@@ -4,17 +4,19 @@ import { useState } from 'react';
 import Link from 'next/link';
 import DashboardLayout from '@/components/DashboardLayout';
 import PieChart from '@/components/PieChart';
-import { INITIAL_NETWORK_STATS, DIAGNOSTICS_FEED } from '@/lib/data';
+import { DIAGNOSTICS_FEED } from '@/lib/data';
+import { useLiveData } from '@/lib/use-live-data';
 
 export default function DashboardPage() {
-  const [stats] = useState(INITIAL_NETWORK_STATS);
+  const { networkStats: stats, isLive, isLoading, routerStatus, refresh } = useLiveData(3000);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setIsRefreshing(true);
+    await refresh();
     setTimeout(() => {
       setIsRefreshing(false);
-    }, 800);
+    }, 400);
   };
 
   // Pie chart data from band utilization

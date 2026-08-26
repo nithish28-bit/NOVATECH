@@ -1,29 +1,35 @@
 from datetime import datetime
+from typing import Any, List, Optional
 from pydantic import BaseModel, Field
-from typing import Optional
+from models.router import RouterStatus
+from models.radio import RadioTelemetry
+from models.client import ClientTelemetry
 
-class TelemetrySnapshot(BaseModel):
-    timestamp: str = Field(default_factory=lambda: datetime.now().isoformat())
-    rssi: float = Field(..., description="Received Signal Strength Indicator in dBm")
-    snr: float = Field(..., description="Signal-to-Noise Ratio in dB")
-    active_band: str = Field(..., description="Currently active frequency band (2.4GHz, 5GHz, 6GHz)")
-    link_rate: float = Field(..., description="Current link rate in Mbps")
-    retry_rate: float = Field(..., description="Packet retry rate percentage")
-    packet_loss: float = Field(..., description="Packet loss percentage")
-    airtime_utilization: float = Field(..., description="Airtime utilization percentage")
-    noise_floor: float = Field(default=-90.0, description="Noise floor in dBm")
 
-    class Config:
-        json_schema_extra = {
-            "example": {
-                "timestamp": "2026-08-18T03:15:00",
-                "rssi": -68.0,
-                "snr": 24.0,
-                "active_band": "2.4GHz",
-                "link_rate": 72.0,
-                "retry_rate": 12.0,
-                "packet_loss": 0.5,
-                "airtime_utilization": 45.0,
-                "noise_floor": -92.0
-            }
-        }
+class MetricValue(BaseModel):
+    available: bool = Field(..., description="Whether metric is exposed by configured router")
+    value: Optional[Any] = Field(default=None, description="Actual metric value if available")
+    reason: Optional[str] = Field(
+        default=None,
+        description="Explanation if unavailable: Metric is not exposed by the configured router interface."
+    )
+
+
+class TelemetryMeta(BaseModel):
+    source: str = Field(default="live", description="Must be 'live' for real router data")
+    connection_method: str = Field(..., description="Connector method used (e.g. router_api, snmp, hostapd)")
+    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+    data_age: float = Field(default=0.0, description="Age of data in seconds")
+    status: str = Field(default="fresh", description="Telemetry status: 'fresh', 'stale', or 'offline'")
+
+
+class LiveTelemetry(BaseModel):
+    timestamp: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
+    source: str = Field(default="live", description="Source indicator ('live')")
+    connection_method: str = Field(default="unconfigured", description="Connector used")
+    data_age: float = Field(default=0.0, description="Data age in seconds")
+    status: str = Field(default="offline", description="Status: 'fresh', 'stale', or 'offline'")
+    router: Optional[RouterStatus] = None
+    radios: List[RadioTelemetry] = Field(default_factory=list)
+    clients: List[ClientTelemetry] = Field(default_factory=list)
+    last_successful_update: Optional[str] = None

@@ -1,92 +1,223 @@
-# Wi-Fi Band Analyzer — FastAPI Backend
+# Wi-Fi Band Analyzer — Live Router Telemetry Engine
 
-A high-performance Python 3.12+ / FastAPI backend for real-time Wi-Fi device discovery, capability profiling, simulated/live telemetry collection, RF path-loss analysis, and automated root-cause diagnostics.
+Production-grade, asynchronous backend service built with **Python 3.12, FastAPI 0.104.1, Pydantic 2.5.3, and Uvicorn 0.24.0**.
 
----
-
-## Features
-
-- **Device Discovery & Capability Profiling**: Discovers connected Wi-Fi devices, parses 802.11 standards (Wi-Fi 4 through Wi-Fi 7), spatial streams, channel widths, and theoretical maximum PHY rates.
-- **Fingerprint Database**: MAC OUI resolution and device-profile fallbacks when raw 802.11 frame IEs are unavailable.
-- **Telemetry Collector**: Generates realistic simulated telemetry snapshots (RSSI, SNR, link rate, retry rate, packet loss, airtime utilization, noise floor) per device profile, with support for live router polling (SNMP / hostapd / Router APIs).
-- **RF Analysis Engine**: Free-space path loss (FSPL), indoor log-distance path loss, frequency-dependent barrier attenuation (drywall, brick, concrete, metal), and distance estimation.
-- **Automated Diagnostic Engine**: Multi-factor scoring and priority decision tree classifying performance into 7 root-cause categories: `OPTIMAL`, `HARDWARE_LIMITED`, `LEGACY_CLIENT`, `BAND_MISMATCH`, `FAR_DISTANCE`, `ATTENUATED_SIGNAL`, `CHANNEL_CONGESTION`.
+This service connects directly to an **authorized real Wi-Fi router or access point** that you own or administer, obtaining live Wi-Fi radio metrics, channel metrics, client statistics, and RF telemetry.
 
 ---
 
-## Quick Start
+## 1. PURPOSE
 
-### 1. Create a Virtual Environment
+The **Live Router Telemetry Engine** collects live data from authorized router management interfaces and exposes it via REST APIs and real-time WebSockets to frontend dashboards.
 
-```bash
-# On Linux / macOS / Windows PowerShell
-python -m venv venv
+* **Strict Live Data Rule**: Live telemetry is NEVER fabricated. If a metric is not exposed by the configured router adapter, the system returns explicit `null` / `available: false` states.
+* **No Unauthorized Scanning**: Only connects to explicitly configured, authorized management endpoints (REST API, SNMP, or hostapd).
 
-# Activate virtual environment:
-# Windows (PowerShell):
-.\venv\Scripts\Activate.ps1
+---
 
-# Linux / macOS:
-source venv/bin/activate
+## 2. ARCHITECTURE
+
+The application uses a vendor-neutral **Adapter Architecture**:
+
+```
+                    FastAPI Application
+                             │
+                      Router Service
+                             │
+                      RouterConnector (Abstract)
+                             │
+       ┌─────────────────────┼─────────────────────┐
+       │                     │                     │
+       ▼                     ▼                     ▼
+ Generic Router         SNMP Connector        hostapd Socket
+ REST API Adapter       (SNMP v2c/v3)            Adapter
+       │                     │                     │
+       └─────────────────────┼─────────────────────┘
+                             ▼
+                    Normalized Models
+                   (Pydantic 2.5.3)
+                             │
+              ┌──────────────┴──────────────┐
+              ▼                             ▼
+        REST Endpoints              WebSocket Stream
+      (/api/telemetry/*)            (/ws/telemetry)
 ```
 
-### 2. Install Dependencies
+The rest of the application (telemetry service, diagnostic engine, channel analyzer) operates purely on normalized Pydantic models and is completely independent of router vendor specifics.
 
-```bash
+---
+
+## 3. SUPPORTED TELEMETRY METRICS
+
+Where exposed by the authorized router adapter:
+
+### Radio Metrics
+* Wi-Fi band (2.4GHz, 5GHz, 6GHz)
+* Operating channel & frequency (MHz)
+* Channel width (20MHz, 40MHz, 80MHz, 160MHz, 320MHz)
+* Noise floor (dBm) & channel utilization (%)
+* Transmit power (dBm) & PHY mode (e.g. 802.11ax, 802.11be)
+* Client count, TX/RX bytes, packets, retries, and errors
+
+### Client Metrics
+* MAC address, Hostname, Manufacturer (OUI lookup)
+* Connected band, channel, RSSI (dBm), SNR (dB)
+* TX/RX rate & active link rate (Mbps)
+* Retry rate (%) & packet loss (%)
+* Connection duration (seconds) & signal quality (%)
+
+### Channel Metrics
+* Current channel, utilization (%), noise floor (dBm)
+* Channel quality scoring & channel switch recommendation
+
+---
+
+## 4. ROUTER PREREQUISITES
+
+To collect live telemetry, ensure your Wi-Fi router or controller has at least one authorized interface enabled:
+1. **REST API**: Router management API (e.g. OpenWrt ubus REST gateway, UniFi Controller API, Mikrotik RouterOS REST API, Asuswrt HTTP API).
+2. **SNMP**: SNMP v2c/v3 service enabled on port 161 (read-only community string).
+3. **hostapd**: Unix domain socket access to hostapd (e.g., `/var/run/hostapd/wlan0`) on Linux-based APs.
+
+---
+
+## 5. ENVIRONMENT CONFIGURATION
+
+Create `.env` inside `backend/` based on `.env.example`:
+
+```env
+# Router REST API Config
+ROUTER_HOST=192.168.1.1
+ROUTER_API_URL=http://192.168.1.1/api
+ROUTER_API_USERNAME=admin
+ROUTER_API_PASSWORD=your_password
+ROUTER_API_TOKEN=
+
+# SNMP Config
+SNMP_ENABLED=false
+SNMP_HOST=192.168.1.1
+SNMP_PORT=161
+SNMP_VERSION=2c
+SNMP_COMMUNITY=public
+
+# hostapd Config
+HOSTAPD_ENABLED=false
+HOSTAPD_SOCKET=/var/run/hostapd/wlan0
+
+# Polling Engine Settings
+TELEMETRY_INTERVAL=2
+STALE_THRESHOLD_SECONDS=10
+HISTORY_MINUTES=5
+ACTIVE_CONNECTOR=router_api
+```
+
+> [!CAUTION]
+> Credentials are loaded strictly from `.env` and are **never** logged or returned through API endpoints.
+
+---
+
+## 6. INSTALLATION & SETUP
+
+### Windows
+```powershell
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 3. Start the FastAPI Server
+### Linux / macOS
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+---
+
+## 7. RUNNING THE BACKEND
+
+Start the backend server using Uvicorn:
 
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-The server will start at `http://localhost:8000`.
+* **API Documentation (Swagger UI)**: [http://localhost:8000/docs](http://localhost:8000/docs)
+* **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
 ---
 
-## API Documentation
+## 8. REST & WEBSOCKET API REFERENCE
 
-Interactive Swagger API documentation is available at:
-- **Swagger UI**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
+### Router Endpoints
+* `GET /api/router/status` — Router connection status, firmware, uptime.
+* `GET /api/router/config` — Sanitized router configuration.
+* `GET /api/router/radios` — Live radio statistics.
+* `GET /api/router/clients` — Connected Wi-Fi client metrics.
 
----
+### Telemetry Endpoints
+* `GET /api/telemetry/live` — Complete live telemetry snapshot (`source: "live"`).
+* `GET /api/telemetry/live/radios` — Live radio metrics list.
+* `GET /api/telemetry/live/clients` — Live connected clients list.
+* `GET /api/telemetry/live/client/{mac}` — Telemetry snapshot for single client.
+* `GET /api/telemetry/history` — Historical telemetry window (`?mac=...&band=...&minutes=5`).
 
-## Available API Endpoints
+### Channel Endpoints
+* `GET /api/channels/live` — Live channels and noise metrics.
+* `GET /api/channels/analyze` — Scored channel report.
+* `GET /api/channels/recommendations` — Optimal channel recommendation.
 
-### Device API (`/api/devices`)
-- `GET /api/devices/` — Return all connected devices with full capabilities and diagnostics.
-- `GET /api/devices/{mac}` — Return complete detail for a single device.
-- `GET /api/devices/summary/band-distribution` — Return device counts on 2.4 GHz, 5 GHz, and 6 GHz.
-- `GET /api/devices/summary/capability-overview` — Compare supported device capabilities against active connections.
+### Live Diagnostics Endpoints
+* `GET /api/diagnostics/live` — RF and client performance diagnostic for all clients.
+* `GET /api/diagnostics/live/{mac}` — Diagnostic for single client.
 
-### Telemetry API (`/api/telemetry`)
-- `GET /api/telemetry/` — Return latest telemetry snapshots for all devices.
-- `GET /api/telemetry/{mac}` — Return telemetry snapshot for a specific device.
-- `POST /api/telemetry/refresh` — Generate new simulated telemetry, update stored data, and recalculate diagnostics.
-
-### Diagnostic API (`/api/diagnostics`)
-- `GET /api/diagnostics/` — Run automated diagnostics on all connected devices.
-- `GET /api/diagnostics/{mac}` — Run diagnostic analysis on a specific device.
-- `GET /api/diagnostics/summary/health-overview` — Return average network health score, device counts, critical issues, and warnings.
-- `POST /api/diagnostics/path-loss-calculator` — Accept distance, frequency, and barrier parameters to compute RF path loss and signal estimates.
-
----
-
-## Simulated Telemetry Behavior
-
-In prototype mode, the backend uses realistic telemetry simulation (`TelemetryCollector`):
-- Each device model has a distinct baseline signal profile (e.g. MacBook Pro near router on 5 GHz vs. Kids Tablet far away behind concrete walls).
-- Calling `POST /api/telemetry/refresh` injects small realistic fluctuations (jitter) into RSSI, SNR, retry rates, and airtime utilization.
-- The Diagnostic Engine dynamically re-evaluates all device health scores and root causes upon telemetry refresh.
+### Real-Time WebSocket
+* `WS /ws/telemetry` — Real-time telemetry push stream.
 
 ---
 
-## Production Router Integration
+## 9. LIVE TELEMETRY WORKFLOW
 
-To switch from simulated telemetry to live production telemetry:
-1. Implement the `poll_snmp_router` method in `engines/telemetry_collector.py` to query router MIBs (e.g. IEEE 802.11 MIB or UniFi / OpenWrt API).
-2. Or parse `hostapd` control socket events (`hostapd_cli all_sta`) for real-time station RSSI, MCS index, and frame stats.
-3. Update `CapabilityParser.parse_ie_bytes` to parse raw 802.11 beacon/probe request Information Elements for 100% exact hardware capabilities.
+```
+ AUTHORIZED WI-FI ROUTER/AP
+             │
+      Router Connector (REST / SNMP / hostapd)
+             │
+      Live Telemetry Polling
+             │
+    Normalize Pydantic Data
+             │
+      Telemetry Service
+             │
+      ┌──────┴────────┐
+      ▼               ▼
+ Radio Analysis   Client Analysis
+      │               │
+      └──────┬────────┘
+             ▼
+      Channel Analysis
+             │
+       Diagnostics & Health Scoring
+             │
+    REST APIs + WebSocket Broadcast
+             │
+       React Frontend
+```
+
+---
+
+## 10. STALE TELEMETRY & DISCONNECTION HANDLING
+
+* **Fresh Telemetry**: `status: "fresh"`, `data_age < TELEMETRY_INTERVAL * 2`.
+* **Stale Telemetry**: If the router fails to respond within `STALE_THRESHOLD_SECONDS` (10s), telemetry is marked `status: "stale"` with `last_successful_update`.
+* **Offline Telemetry**: `status: "offline"` when connection cannot be established.
+* **Automatic Reconnection**: Automatically initiates exponential backoff reconnection without crashing the FastAPI application.
+
+---
+
+## 11. LIMITATIONS & TROUBLESHOOTING
+
+* **Unsupported Metrics**: If your router hardware does not report certain metrics (such as spatial streams or SNR), those metrics will be `null` with `available: false`.
+* **CORS**: Configured by default for `http://localhost:3000`. Adjust in `main.py` if hosting on a custom domain.

@@ -1,91 +1,60 @@
-import json
+import logging
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request, status
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from models.device import Device, DeviceCapabilities, CurrentConnection, WifiStandard, Band, ChannelWidth
-from engines.telemetry_collector import TelemetryCollector
-from engines.diagnostic_engine import DiagnosticEngine
-from routes.devices import router as devices_router, DEVICES_STORE
-from routes.telemetry import router as telemetry_router, TELEMETRY_COLLECTOR
-from routes.diagnostics import router as diagnostics_router
+# Load environment variables from .env file (override=True ensures .env changes are picked up)
+load_dotenv(override=True)
 
-def load_initial_sample_devices():
-    """Load realistic sample connected devices from local JSON data."""
-    json_path = os.path.join(os.path.dirname(__file__), "data", "sample_devices.json")
-    if not os.path.exists(json_path):
-        print(f"Warning: sample_devices.json not found at {json_path}")
-        return
+# Configure structured logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+)
+logger = logging.getLogger("wifi_analyzer.main")
 
-    with open(json_path, "r", encoding="utf-8") as f:
-        raw_list = json.load(f)
+from routes.router import router as router_endpoints, router_service
+from routes.telemetry import router as telemetry_endpoints, telemetry_service
+from routes.clients import router as clients_endpoints
+from routes.channels import router as channels_endpoints
+from routes.diagnostics import router as diagnostics_endpoints
 
-    for item in raw_list:
-        mac = item["mac"].upper().replace("-", ":")
-        caps_dict = item["capabilities"]
-        conn_dict = item["current_connection"]
-
-        capabilities = DeviceCapabilities(
-            wifi_standard=WifiStandard(caps_dict["wifi_standard"]),
-            supported_bands=[Band(b) for b in caps_dict["supported_bands"]],
-            channel_width=ChannelWidth(caps_dict["channel_width"]),
-            spatial_streams=caps_dict["spatial_streams"],
-            mimo=caps_dict["mimo"],
-            theoretical_phy_rate=float(caps_dict["theoretical_phy_rate"])
-        )
-
-        current_connection = CurrentConnection(
-            active_band=Band(conn_dict["active_band"]),
-            channel=int(conn_dict["channel"]),
-            channel_width=ChannelWidth(conn_dict["channel_width"]),
-            link_rate=float(conn_dict["link_rate"]),
-            frequency_mhz=float(conn_dict["frequency_mhz"])
-        )
-
-        device = Device(
-            mac=mac,
-            hostname=item["hostname"],
-            manufacturer=item["manufacturer"],
-            model=item["model"],
-            device_type=item["device_type"],
-            capabilities=capabilities,
-            current_connection=current_connection
-        )
-
-        # Generate initial telemetry & diagnostic
-        band_str = str(current_connection.active_band.value)
-        telemetry = TELEMETRY_COLLECTOR.get_telemetry(mac, band_str)
-        device.telemetry = telemetry
-        device.diagnostic = DiagnosticEngine.diagnose_device(device, telemetry)
-
-        DEVICES_STORE[mac] = device
-
-    print(f"Successfully initialized {len(DEVICES_STORE)} connected devices.")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Initialize sample devices
-    load_initial_sample_devices()
+    """
+    Application Lifespan Context Manager.
+    - Startup: Initialize connection & start background polling loop.
+    - Shutdown: Stop polling loop & disconnect gracefully.
+    """
+    logger.info("Initializing Live Wi-Fi Router Telemetry Engine...")
+    await telemetry_service.start_polling()
     yield
-    # Shutdown logic if any
-    DEVICES_STORE.clear()
+    logger.info("Shutting down Telemetry Engine...")
+    await telemetry_service.stop_polling()
+
 
 app = FastAPI(
-    title="Wi-Fi Band Analyzer API",
-    description="Backend API for device discovery, Wi-Fi capability profiling, telemetry collection, RF analysis, and automated diagnostics.",
-    version="1.0.0",
+    title="Wi-Fi Band Analyzer — Live Router Telemetry Engine",
+    description=(
+        "Production backend service for collecting real-time Wi-Fi radio, channel, client, "
+        "and RF telemetry from authorized real Wi-Fi routers and access points."
+    ),
+    version="2.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
     lifespan=lifespan
 )
 
-# CORS Configuration for React Frontend compatibility (http://localhost:3000)
+# Configure CORS Middleware
 origins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
     "http://localhost:8000",
+    "http://127.0.0.1:8000",
     "*"
 ]
 
@@ -98,30 +67,93 @@ app.add_middleware(
 )
 
 # Include API Routers
-app.include_router(devices_router)
-app.include_router(telemetry_router)
-app.include_router(diagnostics_router)
+app.include_router(router_endpoints)
+app.include_router(telemetry_endpoints)
+app.include_router(clients_endpoints)
+app.include_router(channels_endpoints)
+app.include_router(diagnostics_endpoints)
 
-# Custom Error Handlers for structured JSON response format
-@app.exception_handler(Exception)
-async def global_exception_handler(request: Request, exc: Exception):
+
+# -------------------------------------------------------------
+# Real-Time WebSocket Endpoint
+# -------------------------------------------------------------
+@app.websocket("/ws/telemetry")
+async def websocket_telemetry_endpoint(websocket: WebSocket):
+    """
+    Real-Time WebSocket stream for live router telemetry updates.
+    Periodically receives normalized Pydantic telemetry updates.
+    """
+    await telemetry_service.register_websocket(websocket)
+    try:
+        while True:
+            # Keep connection alive & handle client messages if any
+            data = await websocket.receive_text()
+            if data == "ping":
+                await websocket.send_json({"type": "pong"})
+    except WebSocketDisconnect:
+        telemetry_service.unregister_websocket(websocket)
+    except Exception as e:
+        logger.debug(f"WebSocket client error: {e}")
+        telemetry_service.unregister_websocket(websocket)
+
+
+# -------------------------------------------------------------
+# Standardized Error Exception Handlers
+# -------------------------------------------------------------
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    code_map = {
+        400: "INVALID_REQUEST",
+        401: "ROUTER_AUTH_FAILED",
+        403: "ROUTER_ACCESS_FORBIDDEN",
+        404: "NOT_FOUND",
+        503: "ROUTER_UNAVAILABLE",
+        504: "ROUTER_TIMEOUT",
+    }
+    error_code = code_map.get(exc.status_code, "ERROR")
+
     return JSONResponse(
-        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        status_code=exc.status_code,
         content={
-            "error": "Internal Server Error",
-            "message": str(exc),
-            "path": str(request.url)
+            "success": False,
+            "error": {
+                "code": error_code,
+                "message": exc.detail or "An error occurred."
+            }
         }
     )
 
-@app.get("/", summary="Root Health Check")
-def root_endpoint():
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception at {request.url}: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={
+            "success": False,
+            "error": {
+                "code": "INTERNAL_SERVER_ERROR",
+                "message": str(exc)
+            }
+        }
+    )
+
+
+@app.get("/", summary="Root Engine Health Check")
+async def root_endpoint():
+    status_obj = await router_service.get_status()
+    telemetry = telemetry_service.get_live_telemetry()
+
     return {
-        "service": "Wi-Fi Band Analyzer API",
-        "status": "operational",
+        "service": "Wi-Fi Band Analyzer — Live Router Telemetry Engine",
+        "status": telemetry.status,
+        "router_connected": status_obj.connected,
+        "connection_method": status_obj.connection_method,
+        "data_source": "live",
         "docs": "/docs",
-        "devices_connected": len(DEVICES_STORE)
+        "timestamp": telemetry.timestamp
     }
+
 
 if __name__ == "__main__":
     import uvicorn

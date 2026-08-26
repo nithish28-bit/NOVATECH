@@ -5,6 +5,7 @@ import Link from 'next/link';
 import DashboardLayout from '@/components/DashboardLayout';
 import ActionModal from '@/components/ActionModal';
 import { SAMPLE_DEVICES } from '@/lib/data';
+import { useLiveData } from '@/lib/use-live-data';
 import { runAllDiagnostics } from '@/lib/diagnostic-engine';
 import type { Device } from '@/lib/types';
 
@@ -16,10 +17,15 @@ export default function DeviceDiagnosticsPage({ params }: PageProps) {
   const resolvedParams = use(params);
   const deviceId = resolvedParams.id;
 
-  const initialDevice =
-    SAMPLE_DEVICES.find((d) => d.id === deviceId) || SAMPLE_DEVICES[0];
+  const { devices: liveDevices, isLive } = useLiveData(3000);
 
-  const [device] = useState<Device>(initialDevice);
+  // Try to find device in live data first, fall back to sample data
+  const initialDevice =
+    liveDevices.find((d) => d.id === deviceId) ||
+    SAMPLE_DEVICES.find((d) => d.id === deviceId) ||
+    (liveDevices.length > 0 ? liveDevices[0] : SAMPLE_DEVICES[0]);
+
+  const device = initialDevice;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [actionDone, setActionDone] = useState<string | null>(null);
   const [modalState, setModalState] = useState<{
